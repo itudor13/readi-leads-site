@@ -4,10 +4,11 @@ import { useState } from "react";
 import { ROI_ASSUMPTIONS } from "../lib/roi";
 
 const EMAIL_OPTIONS = [500, 1000, 2000, 3000, 4000, 5000];
-const LTV_OPTIONS = Array.from({ length: 10 }, (_, index) => 5000 + index * 5000);
+const LTV_OPTIONS = Array.from({ length: 20 }, (_, index) => 5000 + index * 5000);
 const CLOSE_OPTIONS = Array.from({ length: 9 }, (_, index) => 10 + index * 5);
-const INFRA_OPTIONS = Array.from({ length: 18 }, (_, index) => 750 + index * 250);
+const INFRA_OPTIONS = Array.from({ length: 19 }, (_, index) => 500 + index * 250);
 const CALL_OPTIONS = Array.from({ length: 8 }, (_, index) => 150 + index * 50);
+const BOOKING_RATE = 0.4;
 
 const number = (value) => new Intl.NumberFormat("en-US").format(value);
 const money = (value) => new Intl.NumberFormat("en-US", {
@@ -49,10 +50,7 @@ export default function PlanCalculator() {
 
   const totalReplies = Math.round(emailsPerDay * ROI_ASSUMPTIONS.sendingDaysPerMonth * ROI_ASSUMPTIONS.replyRate);
   const positiveReplies = Math.round(totalReplies * ROI_ASSUMPTIONS.positiveRate);
-  const meetings = Math.round(
-    emailsPerDay * ROI_ASSUMPTIONS.sendingDaysPerMonth *
-    ROI_ASSUMPTIONS.replyRate * ROI_ASSUMPTIONS.positiveRate * ROI_ASSUMPTIONS.bookingRate
-  );
+  const meetings = Math.ceil(positiveReplies * BOOKING_RATE);
   const deals = Math.round(meetings * closeRate / 100);
   const revenue = deals * ltv;
   const callFees = meetings * costPerCall;
@@ -82,7 +80,7 @@ export default function PlanCalculator() {
 
             <div className="roi-assumptions">
               <p>Projection assumptions</p>
-              <p>{ROI_ASSUMPTIONS.sendingDaysPerMonth} sending days per month · {ROI_ASSUMPTIONS.replyRate * 100}% total reply rate · {ROI_ASSUMPTIONS.positiveRate * 100}% of replies are positive · {ROI_ASSUMPTIONS.bookingRate * 100}% of positive replies book a meeting</p>
+              <p>{ROI_ASSUMPTIONS.sendingDaysPerMonth} sending days per month · {ROI_ASSUMPTIONS.replyRate * 100}% total reply rate · {ROI_ASSUMPTIONS.positiveRate * 100}% of replies are positive · {BOOKING_RATE * 100}% of positive replies book a meeting (rounded up)</p>
             </div>
           </div>
 
@@ -96,7 +94,7 @@ export default function PlanCalculator() {
             </div>
 
             <div className="plan-totals">
-              <div className="roi-revenue plan-revenue"><span>Potential monthly revenue</span><strong>{money(revenue)}</strong></div>
+              <div className="roi-revenue plan-revenue"><span>Monthly revenue</span><strong>{money(revenue)}</strong></div>
               <div className="plan-total-row"><span>Infrastructure</span><strong>{money(infrastructureFee)}</strong></div>
               <div className="plan-total-row"><span>Qualified calls ({number(meetings)} × {money(costPerCall)})</span><strong>{money(callFees)}</strong></div>
               <div className="plan-total-row plan-total-emphasis"><span>Estimated monthly cost</span><strong>{money(totalCost)}</strong></div>
